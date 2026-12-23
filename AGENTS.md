@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Local training architecture
+- Keep TanStack Start file routes and React shared lab state; this project is a fixed fake-data training notebook, not a production service.
+- Store only disposable demo notes and fake sessions in namespaced localStorage; never enable Cloud, real authentication, remote APIs, or telemetry for this lab.
+- Toy HTTP endpoints require development mode, a loopback host, and same-origin browser callers; production server execution must be refused, so the deliberate vulnerabilities stay local.
+- Render toy note HTML deliberately without sanitization, with CSP restricting resource requests to this app; preserve explicit unsafe comments and use only fictional errors and flags.

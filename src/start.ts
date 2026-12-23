@@ -20,6 +20,13 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
 // Start installs this automatically when src/start.ts is absent; defining the
 // file opts out, so re-add it explicitly to keep server functions protected
 // from cross-site requests.
+// Isolate deliberately unsanitized demo HTML from outbound resource requests.
+const isolationMiddleware = createMiddleware().server(async ({ next }) => {
+  const result = await next();
+  result.response.headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ws://localhost:8080 ws://127.0.0.1:8080; object-src 'none'; base-uri 'none'; form-action 'self'");
+  result.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return result;
+});
 const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
@@ -31,5 +38,5 @@ const csrfMiddleware = createCsrfMiddleware({
 // user-managed Supabase project is connected, no middleware here sets Authorization, and the
 // project did not intentionally replace it.
 export const startInstance = createStart(() => ({
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, csrfMiddleware, isolationMiddleware],
 }));
